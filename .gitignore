@@ -1,0 +1,20 @@
+# Local SQLite runtime database (auto-built from Colony_Master_Database.xlsx / block Excels)
+colony.db
+colony.db-wal
+colony.db-shm
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+
+# Excel temporary lock/staging files
+~$*.xlsx
+*.tmp.xlsx
+
+# IDE / local artifacts
+.vscode/
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties

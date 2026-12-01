@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0b4640" />
+  <title>Ma Kaushlya Vihar Kamal Vihar Sec-1 Raipur — Colony Flat &amp; Maintenance Sheet</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/logo-192.png" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <img src="/logo.png" alt="Maa Kausalya Apartments" class="brand-icon" />
+        <div>
+          <div id="societyHeading" class="brand-society">Ma Kaushlya Vihar Kamal Vihar Sec-1 Raipur</div>
+          <div class="brand-title-row">
+            <h1 id="colonyTitle">Colony Flat &amp; Maintenance Sheet</h1>
+            <span id="monthBadge" class="pill pill-month">2026-11</span>
+            <span id="modeBadge" class="pill pill-view">View-Only</span>
+          </div>
+          <div class="brand-sub" id="lanHint">Loading live colony data...</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnAdminAuth" class="btn btn-outline" type="button">🔒 Admin Unlock</button>
+        <button id="btnShareCenter" class="btn btn-whatsapp" type="button">💬 Share on WhatsApp</button>
+        <button id="btnExportExcel" class="btn btn-primary" type="button">⬇ Export Excel</button>
+        <button id="btnImportExcel" class="btn btn-outline admin-only" type="button">⬆ Import Excel</button>
+        <button id="btnSettings" class="btn btn-outline admin-only" type="button">⚙ Settings</button>
+        <button id="btnInstallPwa" class="btn btn-outline hidden" type="button">📲 Install App</button>
+      </div>
+    </header>
+
+    <!-- Live Summary Strip -->
+    <section class="kpi-strip" id="kpiStrip">
+      <div class="kpi-card active" data-kpi="ALL" role="button" tabindex="0" title="Show all flats">
+        <span class="kpi-label">Total Flats</span>
+        <strong class="kpi-val" id="kpiTotal">0</strong>
+        <span class="kpi-sub" id="kpiOccSplit">
+          <button type="button" class="kpi-chip" id="chipOcc" data-kpi-sub="occ:OCCUPIED" title="Show occupied flats">0 Occ</button>
+          ·
+          <button type="button" class="kpi-chip" id="chipVac" data-kpi-sub="occ:VACANT" title="Show vacant flats">0 Vac</button>
+        </span>
+      </div>
+      <div class="kpi-card kpi-owner" data-kpi="occ:OWNER" role="button" tabindex="0" title="Click to show Owner flats">
+        <span class="kpi-label">Owner</span>
+        <strong class="kpi-val" id="kpiOwner">0</strong>
+        <span class="kpi-sub">Green · Click to view</span>
+      </div>
+      <div class="kpi-card kpi-renter" data-kpi="occ:RENTER_FAMILY" role="button" tabindex="0" title="Click to show Renter Family flats">
+        <span class="kpi-label">Renter Family</span>
+        <strong class="kpi-val" id="kpiRenter">0</strong>
+        <span class="kpi-sub">Blue · Click to view</span>
+      </div>
+      <div class="kpi-card kpi-bachelor" data-kpi="occ:BACHELOR" role="button" tabindex="0" title="Click to show Bachelor flats">
+        <span class="kpi-label">Bachelor</span>
+        <strong class="kpi-val" id="kpiBachelor">0</strong>
+        <span class="kpi-sub">Red · Click to view</span>
+      </div>
+      <div class="kpi-card kpi-paid" data-kpi="maint:PAID" role="button" tabindex="0" title="Click to show Maintenance Paid flats">
+        <span class="kpi-label">Maint. Paid</span>
+        <strong class="kpi-val" id="kpiPaid">₹0</strong>
+        <span class="kpi-sub" id="kpiPaidCnt">0 flats</span>
+      </div>
+      <div class="kpi-card kpi-pending" data-kpi="maint:PENDING" role="button" tabindex="0" title="Click to show Maintenance Pending flats">
+        <span class="kpi-label">Maint. Pending</span>
+        <strong class="kpi-val" id="kpiPending">₹0</strong>
+        <span class="kpi-sub" id="kpiPendingCnt">0 flats</span>
+      </div>
+    </section>
+
+    <!-- Block Tabs (Google Sheets style) -->
+    <nav class="block-tabs" id="blockTabs" aria-label="Block Sheets"></nav>
+
+    <!-- Toolbar: Search, Filters, View Toggle, Add Flat -->
+    <section class="toolbar">
+      <div class="search-box">
+        <span class="search-ico">🔍</span>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search Flat (A-101), Owner, Renter, Mobile, Vehicle (CG04)..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="filter-group">
+        <select id="floorFilter" aria-label="Filter by Floor">
+          <option value="ALL">All Floors</option>
+          <option value="1">1st Floor</option>
+          <option value="2">2nd Floor</option>
+          <option value="3">3rd Floor</option>
+          <option value="4">4th Floor</option>
+          <option value="5">5th Floor</option>
+          <option value="6">6th Floor</option>
+          <option value="7">7th Floor</option>
+          <option value="8">8th Floor</option>
+        </select>
+
+        <select id="occFilter" aria-label="Filter by Occupancy">
+          <option value="ALL">All Types</option>
+          <option value="OCCUPIED">Occupied (All Non-Vacant)</option>
+          <option value="OWNER">Owner (Green)</option>
+          <option value="RENTER_FAMILY">Renter Family (Blue)</option>
+          <option value="BACHELOR">Bachelor (Red)</option>
+          <option value="VACANT">Vacant (Yellow)</option>
+          <option value="PENDING">Pending Info</option>
+        </select>
+
+        <select id="maintFilter" aria-label="Filter by Maintenance Status">
+          <option value="ALL">All Maint.</option>
+          <option value="PENDING">Maint. Pending</option>
+          <option value="PAID">Maint. Paid</option>
+          <option value="EXEMPT">Vacant / Exempt</option>
+        </select>
+      </div>
+
+      <div class="view-actions">
+        <div class="segmented" role="group" aria-label="Display Mode">
+          <button id="btnModeSheet" class="seg-btn active" type="button">📊 Sheet</button>
+          <button id="btnModeCards" class="seg-btn" type="button">📱 Cards</button>
+        </div>
+        <button id="btnAddFlat" class="btn btn-primary btn-sm admin-only" type="button">+ Add Flat</button>
+      </div>
+    </section>
+
+    <!-- Status Hint Bar -->
+    <div class="sheet-statusbar">
+      <span id="rowCountText">Showing 0 flats</span>
+      <span id="excelSyncBadge">📊 Live Excel Sync ready</span>
+      <span id="editHintText">Read-only view. Unlock Admin to edit cells inline.</span>
+    </div>
+
+    <!-- Main Data Container -->
+    <main class="main-content">
+      <div id="sheetView" class="sheet-wrapper">
+        <table class="sheet-table" id="sheetTable">
+          <thead>
+            <tr>
+              <th class="sticky-col col-sl">SL</th>
+              <th class="sticky-col-2 col-flat">FLAT NO.</th>
+              <th class="col-occ">TYPE</th>
+              <th class="col-status">MAINT. STATUS</th>
+              <th class="col-amt">AMT (₹)</th>
+              <th class="col-pm">DUE MO.</th>
+              <th class="col-wa">ACTIONS</th>
+              <th class="col-owner">FLAT OWNER</th>
+              <th class="col-mob">OWNER MOBILE</th>
+              <th class="col-fam">RENTER (FAMILY)</th>
+              <th class="col-cnt">FAM #</th>
+              <th class="col-mob">FAMILY MOBILE</th>
+              <th class="col-bach">RENTER (BACHELOR)</th>
+              <th class="col-mob">BACHELOR MOBILE</th>
+              <th class="col-cnt">BACH #</th>
+              <th class="col-mby">MAIN. BY OWNER</th>
+              <th class="col-mby">MAIN. BY RENTER</th>
+              <th class="col-pet">PETS</th>
+              <th class="col-veh">CAR</th>
+              <th class="col-veh">BIKE</th>
+              <th class="col-date">PAID DATE</th>
+              <th class="col-mode">PAY MODE</th>
+              <th class="col-rem">REMARKS</th>
+            </tr>
+          </thead>
+          <tbody id="sheetBody"></tbody>
+        </table>
+      </div>
+
+      <div id="cardsView" class="cards-grid hidden"></div>
+    </main>
+  </div>
+
+  <!-- Hidden file input for Excel upload -->
+  <input id="excelFileInput" type="file" accept=".xlsx,.xlsm" class="hidden" />
+
+  <!-- Modal Backdrop -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="modalTitle">Modal</h2>
+        <button id="modalClose" class="icon-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
