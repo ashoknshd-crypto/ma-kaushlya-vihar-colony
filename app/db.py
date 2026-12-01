@@ -1,9 +1,11 @@
 import datetime
+import json
 import os
 import sqlite3
 import threading
 from typing import Any, Dict, List, Optional
 
+from . import github_sync
 from .excel_sync import (
     BLOCK_ORDER,
     MASTER_EXCEL_FILENAME,
@@ -73,7 +75,12 @@ def get_conn(db_path: str) -> sqlite3.Connection:
     return conn
 
 
-def init_db(db_path: str, workspace_dir: str, prefer_master: bool = False) -> int:
+def init_db(
+    db_path: str,
+    workspace_dir: str,
+    prefer_master: bool = False,
+    master_dir: Optional[str] = None,
+) -> int:
     """Create tables if needed and auto-import workspace Excel files on first start."""
     with DB_LOCK:
         conn = get_conn(db_path)
@@ -134,6 +141,24 @@ def init_db(db_path: str, workspace_dir: str, prefer_master: bool = False) -> in
                     "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
                     (k, v),
                 )
+
+            # Restore synced cloud settings snapshot if present (e.g. Render restart)
+            if prefer_master:
+                s_dir = master_dir or workspace_dir
+                s_path = os.path.join(s_dir, github_sync.SETTINGS_FILENAME)
+                if os.path.isfile(s_path):
+                    try:
+                        with open(s_path, "r", encoding="utf-8") as sf:
+                            saved_settings = json.load(sf)
+                        for k, v in saved_settings.items():
+                            if k in DEFAULT_SETTINGS and v is not None:
+                                conn.execute(
+                                    "INSERT INTO settings (key, value) VALUES (?, ?) "
+                                    "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                                    (k, str(v)),
+                                )
+                    except Exception:
+                        pass
             conn.commit()
 
             count = conn.execute("SELECT COUNT(*) FROM flats").fetchone()[0]
@@ -146,8 +171,14 @@ def init_db(db_path: str, workspace_dir: str, prefer_master: bool = False) -> in
                 cur_month = conn.execute(
                     "SELECT value FROM settings WHERE key='current_month'"
                 ).fetchone()[0]
-                master_path = os.path.join(workspace_dir, MASTER_EXCEL_FILENAME)
-                if prefer_master and os.path.isfile(master_path):
+                search_dirs = [master_dir, workspace_dir] if master_dir else [workspace_dir]
+                master_path = ""
+                for d in search_dirs:
+                    cand = os.path.join(d, MASTER_EXCEL_FILENAME)
+                    if os.path.isfile(cand):
+                        master_path = cand
+                        break
+                if prefer_master and master_path:
                     records = parse_excel_workbook(
                         master_path, default_amount=default_amt, billing_month=cur_month
                     )
@@ -677,7 +708,10 @@ def _get_internal_setting(db_path: str, key: str, default: str = "") -> str:
 
 
 def sync_excel_now(
-    db_path: str, sync_dir: Optional[str] = None, changed_block: Optional[str] = None
+    db_path: str,
+    sync_dir: Optional[str] = None,
+    changed_block: Optional[str] = None,
+    push_to_cloud: bool = False,
 ) -> Dict[str, Any]:
     """Synchronize SQLite database into Colony_Master_Database.xlsx and Synced_Block_Excels/."""
     abs_db = os.path.abspath(db_path)
@@ -720,6 +754,10 @@ def sync_excel_now(
             "last_synced": _now_iso(),
             "error": "",
         }
+        if push_to_cloud:
+            github_sync.schedule_github_push(
+                db_path, target_dir, get_settings, MASTER_EXCEL_FILENAME
+            )
     except PermissionError:
         status = {
             "enabled": True,
@@ -785,7 +823,7 @@ def _sync_worker_loop() -> None:
             abs_db, blk = _SYNC_PENDING.popitem()
             sync_dir = _SYNC_DIRS.get(abs_db)
         if sync_dir:
-            sync_excel_now(abs_db, sync_dir=sync_dir, changed_block=blk)
+            sync_excel_now(abs_db, sync_dir=sync_dir, changed_block=blk, push_to_cloud=True)
 
 
 def _schedule_excel_sync(db_path: str, changed_block: Optional[str]) -> None:

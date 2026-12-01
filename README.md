@@ -28,13 +28,17 @@ Google Sheets jaisa mobile + desktop app aapki colony ke **9 Blocks (`A, B, C, D
 
 ---
 
-## 2. WhatsApp par Live Link sabke liye Online kaise karein (Free Cloud Hosting)
-Agar aap chahte hain ki colony ke log ghar ke bahar se bhi WhatsApp link khol sakein:
-1. Is folder ko GitHub par upload karein (GitHub repository **Private** rakhein agar data private rakhna ho).
-2. **Render.com** par free Web Service banayein (`render.yaml` already included hai):
-   - Build Command: `pip install -r requirements.txt`
-   - Start Command: `python run.py`
-3. Deploy hone par jo `https://....onrender.com` link milega, use WhatsApp mein share karein aur Settings mein apna Admin PIN badal dein!
+## 2. WhatsApp par Live Link sabke liye Online kaise karein (Free Cloud Hosting + Permanent Backup)
+Agar aap chahte hain ki colony ke log ghar ke bahar se bhi WhatsApp link khol sakein aur Render restart par bhi data hamesha safe rahe:
+1. GitHub repository (`Private`) mein code push karein.
+2. **GitHub Token banayein (1 baar):** GitHub **Settings → Developer settings → Personal access tokens → Fine-grained tokens** mein `ma-kaushlya-vihar-colony` repo ke liye **Contents: Read & Write** permission wala token generate karke copy karein.
+3. **Render.com** par free Web Service banayein (`render.yaml` already included hai):
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `python run.py`
+   - **Environment Variables:**
+     - `GITHUB_TOKEN` = *(aapka copy kiya hua token)*
+     - `GITHUB_REPO` = `ashoknshd-crypto/ma-kaushlya-vihar-colony`
+4. Deploy hone par har edit automatically GitHub ke `colony-data` branch mein `Colony_Master_Database.xlsx` aur settings backup karta rahega — Render restart hone par bhi zero data loss!
 
 ---
 

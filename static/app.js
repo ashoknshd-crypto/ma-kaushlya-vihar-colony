@@ -183,7 +183,8 @@
         ? `Mobile Wi-Fi Link: ${state.lanUrls[0]}  |  ${state.flats.length} Flats`
         : `${state.flats.length} Flats loaded`;
       $("lanHint").textContent = lanText;
-      renderExcelSyncBadge(data.excel_sync);
+      state.cloudSync = data.cloud_sync || {};
+      renderExcelSyncBadge(data.excel_sync, state.cloudSync);
 
       renderTabs();
       renderKPIs();
@@ -193,20 +194,26 @@
     }
   }
 
-  function renderExcelSyncBadge(sync) {
+  function renderExcelSyncBadge(sync, cloud = state.cloudSync) {
     const el = $("excelSyncBadge");
     if (!el) return;
-    if (!sync || !sync.enabled) {
-      el.textContent = "📊 SQLite + Excel Export";
-      return;
-    }
-    if (sync.error) {
+    if (sync && sync.error) {
       el.textContent = `⚠ ${sync.error}`;
       el.style.color = "#b91c1c";
-    } else {
-      el.textContent = `📊 Auto-Synced Excel: ${sync.master_file || "Colony_Master_Database.xlsx"}`;
-      el.style.color = "#0f766e";
+      return;
     }
+    const cloudTxt =
+      cloud && cloud.enabled
+        ? cloud.error
+          ? ` · ⚠ Cloud: ${cloud.error}`
+          : ` · ☁ GitHub Sync ON`
+        : "";
+    if (!sync || !sync.enabled) {
+      el.textContent = `📊 SQLite + Excel Export${cloudTxt}`;
+      return;
+    }
+    el.textContent = `📊 Auto-Synced Excel: ${sync.master_file || "Colony_Master_Database.xlsx"}${cloudTxt}`;
+    el.style.color = cloud && cloud.error ? "#b91c1c" : "#0f766e";
   }
 
   function renderTabs() {
@@ -1109,9 +1116,19 @@
         <button type="button" class="btn btn-outline btn-sm" id="newMonthBtn">📅 Start Next Billing Month</button>
         <button type="button" class="btn btn-outline btn-sm" id="syncExcelNowBtn">💾 Sync DB → Excel Now</button>
         <button type="button" class="btn btn-outline btn-sm" id="reloadExcelBtn">🔄 Reload Excel → App</button>
+        ${
+          state.cloudSync && state.cloudSync.enabled
+            ? `<button type="button" class="btn btn-outline btn-sm" id="syncCloudNowBtn">☁ Backup to GitHub Now</button>`
+            : ""
+        }
       </div>
       <div style="font-size:11px;color:#475569;margin-bottom:14px;">
         Har edit automatically <strong>Colony_Master_Database.xlsx</strong> aur <strong>Synced_Block_Excels/</strong> mein save hota hai. Agar aapne PC par Excel directly edit ki hai toh "Reload Excel → App" dabayein.
+        ${
+          state.cloudSync && state.cloudSync.enabled
+            ? `<br/>☁ <strong>Cloud Backup ON:</strong> Branch <code>${esc(state.cloudSync.branch || "colony-data")}</code> (${esc(state.cloudSync.last_synced || "active")})`
+            : `<br/>☁ <strong>Cloud Backup:</strong> Render par permanent data ke liye <code>GITHUB_TOKEN</code> env variable set karein.`
+        }
       </div>
 
       <h3 style="margin:0 0 6px;font-size:14px;">Recent Changes</h3>
@@ -1171,7 +1188,8 @@
     $("syncExcelNowBtn").onclick = async () => {
       try {
         const res = await api("/api/sync/excel-now", { method: "POST", body: "{}" });
-        renderExcelSyncBadge(res.excel_sync);
+        state.cloudSync = res.cloud_sync || state.cloudSync;
+        renderExcelSyncBadge(res.excel_sync, state.cloudSync);
         if (res.excel_sync && res.excel_sync.error) {
           showToast(res.excel_sync.error, true);
         } else {
@@ -1181,6 +1199,23 @@
         showToast(err.message, true);
       }
     };
+
+    if ($("syncCloudNowBtn")) {
+      $("syncCloudNowBtn").onclick = async () => {
+        try {
+          const res = await api("/api/sync/cloud-now", { method: "POST", body: "{}" });
+          state.cloudSync = res.cloud_sync || {};
+          renderExcelSyncBadge(null, state.cloudSync);
+          if (state.cloudSync.error) {
+            showToast(state.cloudSync.error, true);
+          } else {
+            showToast("Backup pushed to GitHub colony-data branch!");
+          }
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      };
+    }
 
     $("reloadExcelBtn").onclick = async () => {
       if (!confirm("Colony_Master_Database.xlsx se latest changes app mein load karein?")) return;

@@ -9,8 +9,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, List, Optional
 from urllib.parse import parse_qs, urlparse
 
-from . import db
-from .excel_sync import export_flats_to_excel, load_workspace_excels, parse_excel_workbook
+from . import db, github_sync
+from .excel_sync import MASTER_EXCEL_FILENAME, export_flats_to_excel, load_workspace_excels, parse_excel_workbook
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -124,6 +124,7 @@ class ColonyRequestHandler(BaseHTTPRequestHandler):
                     "lan_urls": lan_urls,
                     "server_port": port,
                     "excel_sync": db.get_excel_sync_status(DB_PATH),
+                    "cloud_sync": github_sync.get_status(),
                 },
             )
             return
@@ -286,8 +287,18 @@ class ColonyRequestHandler(BaseHTTPRequestHandler):
                 return
 
             if path == "/api/sync/excel-now":
-                status = db.sync_excel_now(DB_PATH, DATA_DIR)
-                self._send_json(200, {"excel_sync": status})
+                status = db.sync_excel_now(DB_PATH, DATA_DIR, push_to_cloud=True)
+                self._send_json(
+                    200,
+                    {"excel_sync": status, "cloud_sync": github_sync.get_status()},
+                )
+                return
+
+            if path == "/api/sync/cloud-now":
+                db.sync_excel_now(DB_PATH, DATA_DIR, push_to_cloud=False)
+                snapshot = db.get_settings(DB_PATH, include_pin=True)
+                c_status = github_sync.push_backup_now(DATA_DIR, MASTER_EXCEL_FILENAME, snapshot)
+                self._send_json(200, {"cloud_sync": c_status})
                 return
 
             if path == "/api/sync/reload-master":
@@ -348,7 +359,8 @@ class ColonyRequestHandler(BaseHTTPRequestHandler):
 
 def run_server(host: Optional[str] = None, port: Optional[int] = None) -> None:
     os.makedirs(DATA_DIR, exist_ok=True)
-    count = db.init_db(DB_PATH, BASE_DIR, prefer_master=True)
+    gh_pull = github_sync.pull_backup_on_startup(DATA_DIR, MASTER_EXCEL_FILENAME)
+    count = db.init_db(DB_PATH, BASE_DIR, prefer_master=True, master_dir=DATA_DIR)
     sync_status = db.configure_excel_sync(DB_PATH, DATA_DIR)
     bind_host = host or os.environ.get("HOST", "0.0.0.0")
     bind_port = port or int(os.environ.get("PORT", "8080"))
@@ -358,6 +370,8 @@ def run_server(host: Optional[str] = None, port: Optional[int] = None) -> None:
     print("============================================================")
     print(f" ColonySheet Server running! ({count} flats loaded in DB)")
     print(f" Master Excel  : {sync_status.get('master_path', 'Disabled')}")
+    if gh_pull.get("enabled"):
+        print(f" Cloud Backup  : GitHub {github_sync.get_config()['repo']} ({github_sync.get_config()['branch']})")
     print(f" Local PC URL  : http://localhost:{bind_port}")
     for ip in lan_ips:
         print(f" Mobile Wi-Fi  : http://{ip}:{bind_port}")

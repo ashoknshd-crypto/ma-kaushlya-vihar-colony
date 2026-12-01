@@ -2,6 +2,7 @@
 colony.db
 colony.db-wal
 colony.db-shm
+colony_settings.json
 
 # Python caches
 __pycache__/

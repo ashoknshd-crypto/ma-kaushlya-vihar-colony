@@ -12,7 +12,9 @@ from urllib.request import Request, urlopen
 
 import openpyxl
 
-from app import db
+from unittest import mock
+
+from app import db, github_sync
 from app.excel_sync import export_flats_to_excel, load_workspace_excels, parse_excel_workbook
 from app.server import ColonyRequestHandler
 
@@ -177,6 +179,82 @@ class ColonySheetTests(unittest.TestCase):
             self.assertEqual(rel["parsed"], 512)
             a101_after = next(f for f in db.list_flats(self.db_path, "A") if f["flat_no"] == "A-101")
             self.assertEqual(a101_after["remarks"], "Edited in Excel")
+        finally:
+            db.disable_excel_sync(self.db_path)
+
+    def test_github_cloud_backup_roundtrip(self):
+        # Simulate an in-memory GitHub repository with branches and file contents
+        remote_refs = {"main": "sha_main_001"}
+        remote_files = {}
+
+        def fake_gh(method, url, token, payload=None, timeout=20):
+            from urllib.error import HTTPError
+            if "/git/ref/heads/" in url and method == "GET":
+                br = url.rsplit("/", 1)[-1]
+                if br not in remote_refs:
+                    raise HTTPError(url, 404, "Not Found", {}, None)
+                return {"object": {"sha": remote_refs[br]}}
+            if url.endswith("/git/refs") and method == "POST":
+                br = payload["ref"].split("refs/heads/")[-1]
+                remote_refs[br] = payload["sha"]
+                return {"ref": payload["ref"]}
+            if "/contents/" in url:
+                path_part = url.split("/contents/", 1)[1].split("?", 1)[0]
+                if method == "GET":
+                    if path_part not in remote_files:
+                        raise HTTPError(url, 404, "Not Found", {}, None)
+                    return remote_files[path_part]
+                if method == "PUT":
+                    remote_files[path_part] = {
+                        "sha": f"sha_{len(remote_files)+1}",
+                        "content": payload["content"],
+                    }
+                    return {"content": remote_files[path_part]}
+            raise AssertionError(f"Unexpected call: {method} {url}")
+
+        db.init_db(self.db_path, WORKSPACE_DIR)
+        sync_dir = os.path.join(self.tmp_dir, "cloud_src")
+        os.makedirs(sync_dir, exist_ok=True)
+        try:
+            db.configure_excel_sync(self.db_path, sync_dir)
+            flats = db.list_flats(self.db_path, "A")
+            a101 = next(f for f in flats if f["flat_no"] == "A-101")
+            db.update_flat(self.db_path, a101["id"], {"maintenance_status": "PAID", "remarks": "Cloud Test"})
+            db.update_settings(self.db_path, {"admin_pin": "9876", "upi_id": "colony@upi"})
+            db.sync_excel_now(self.db_path, sync_dir, "A")
+
+            with mock.patch.dict(
+                os.environ,
+                {"GITHUB_TOKEN": "tok_test", "GITHUB_REPO": "owner/repo", "GITHUB_SYNC_BRANCH": "colony-data"},
+            ), mock.patch.object(github_sync, "_gh_request", side_effect=fake_gh):
+                snap = db.get_settings(self.db_path, include_pin=True)
+                push_res = github_sync.push_backup_now(sync_dir, "Colony_Master_Database.xlsx", snap)
+                self.assertTrue(push_res["ok"])
+                self.assertIn("colony-data", remote_refs)
+                self.assertIn("Colony_Master_Database.xlsx", remote_files)
+                self.assertIn("colony_settings.json", remote_files)
+
+                # Simulate fresh ephemeral Render container restoring from GitHub backup
+                restore_dir = os.path.join(self.tmp_dir, "cloud_restore")
+                os.makedirs(restore_dir, exist_ok=True)
+                restore_db = os.path.join(restore_dir, "restored.db")
+                pull_res = github_sync.pull_backup_on_startup(restore_dir, "Colony_Master_Database.xlsx")
+                self.assertTrue(pull_res["ok"])
+                self.assertEqual(
+                    set(pull_res["pulled"]),
+                    {"Colony_Master_Database.xlsx", "colony_settings.json"},
+                )
+
+                count = db.init_db(
+                    restore_db, WORKSPACE_DIR, prefer_master=True, master_dir=restore_dir
+                )
+                self.assertEqual(count, 512)
+                self.assertTrue(db.verify_pin(restore_db, "9876"))
+                restored_settings = db.get_settings(restore_db)
+                self.assertEqual(restored_settings["upi_id"], "colony@upi")
+                r_a101 = next(f for f in db.list_flats(restore_db, "A") if f["flat_no"] == "A-101")
+                self.assertEqual(r_a101["maintenance_status"], "PAID")
+                self.assertEqual(r_a101["remarks"], "Cloud Test")
         finally:
             db.disable_excel_sync(self.db_path)
 
