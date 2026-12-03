@@ -63,7 +63,6 @@ DEFAULT_SETTINGS = {
         "Flat *{flat_no}* (Block {block}) ka *{month}* ka maintenance *{status}* hai.\n"
         "Amount: ₹{amount} ({pending_months} month due)\n"
         "{upi_line}"
-        "Live Colony Sheet: {link}"
     ),
 }
 
@@ -140,6 +139,16 @@ def init_db(
                 conn.execute(
                     "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
                     (k, v),
+                )
+
+            # Migrate old default WhatsApp template that included Live Colony Sheet link
+            old_tpl_row = conn.execute(
+                "SELECT value FROM settings WHERE key='whatsapp_template'"
+            ).fetchone()
+            if old_tpl_row and "Live Colony Sheet: {link}" in old_tpl_row["value"]:
+                conn.execute(
+                    "UPDATE settings SET value = ? WHERE key='whatsapp_template'",
+                    (DEFAULT_SETTINGS["whatsapp_template"],),
                 )
 
             # Restore synced cloud settings snapshot if present (e.g. Render restart)

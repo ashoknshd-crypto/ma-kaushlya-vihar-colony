@@ -627,14 +627,12 @@
     const totalAmt = (flat.maintenance_amount || 0) * Math.max(1, flat.pending_months || 1);
     const month = state.settings.current_month || flat.billing_month || "";
     const upi = (state.settings.upi_id || "").trim();
-    const upiLine = upi && flat.maintenance_status === "PENDING" ? `UPI ID: ${upi}\n` : "";
-    const link = getLiveShareLink(flat.block);
+    const upiLine = upi && flat.maintenance_status === "PENDING" ? `UPI ID: ${upi}` : "";
 
     if (flat.maintenance_status === "PAID") {
       return (
         `Namaste ${payerName} ji,\n` +
-        `Flat *${flat.flat_no}* (Block ${flat.block}) ka *${month}* ka maintenance *PAID (₹${flat.maintenance_amount})* update ho gaya hai. Dhanyavaad!\n` +
-        `Live Colony Sheet: ${link}`
+        `Flat *${flat.flat_no}* (Block ${flat.block}) ka *${month}* ka maintenance *PAID (₹${flat.maintenance_amount})* update ho gaya hai. Dhanyavaad!`
       );
     }
 
@@ -649,13 +647,15 @@
         .replace(/\{amount\}/g, String(totalAmt))
         .replace(/\{pending_months\}/g, String(flat.pending_months || 1))
         .replace(/\{upi_line\}/g, upiLine)
-        .replace(/\{link\}/g, link);
+        .replace(/Live Colony Sheet:\s*\{link\}/gi, "")
+        .replace(/\{link\}/g, "")
+        .trim();
     }
 
     return (
       `Namaste ${payerName} ji,\n` +
-      `Flat *${flat.flat_no}* ka *${month}* ka maintenance *₹${totalAmt}* pending hai.\n` +
-      `${upiLine}Live Colony Sheet: ${link}`
+      `Flat *${flat.flat_no}* ka *${month}* ka maintenance *₹${totalAmt}* pending hai.` +
+      (upiLine ? `\n${upiLine}` : "")
     );
   }
 
@@ -759,8 +759,7 @@
         `*${blockLabel} — Maintenance Pending List (${month})*\n` +
         `Total Pending Flats: ${pendingList.length} | Total Due: ₹${(s.pending_amount || 0).toLocaleString("en-IN")}\n\n` +
         lines.join("\n") +
-        extra +
-        `\n\nLive Sheet Link: ${link}`
+        extra
       );
     }
 
@@ -768,8 +767,7 @@
       `*${fullColonyHeader} — ${blockLabel} (${month})*\n` +
       `Total Flats: ${s.total || 0} (Owner: ${s.owner || 0}, Renter Family: ${s.renter_family || 0}, Bachelor: ${s.bachelor || 0}, Vacant: ${s.vacant || 0})\n` +
       `Maint. Paid: ${s.maint_paid_count || 0} flats (₹${(s.collected_amount || 0).toLocaleString("en-IN")})\n` +
-      `Maint. Pending: ${s.maint_pending_count || 0} flats (₹${(s.pending_amount || 0).toLocaleString("en-IN")})\n\n` +
-      `Live Colony Sheet Link:\n${link}`
+      `Maint. Pending: ${s.maint_pending_count || 0} flats (₹${(s.pending_amount || 0).toLocaleString("en-IN")})`
     );
   }
 
@@ -789,7 +787,7 @@
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-        <button type="button" class="btn btn-outline btn-sm share-tpl-btn" data-kind="summary">📊 Block Summary + Link</button>
+        <button type="button" class="btn btn-outline btn-sm share-tpl-btn" data-kind="summary">📊 Block Summary</button>
         <button type="button" class="btn btn-outline btn-sm share-tpl-btn" data-kind="pending">⏳ Pending Flats List</button>
         <button type="button" class="btn btn-outline btn-sm share-tpl-btn" data-kind="link">🔗 Only Link Message</button>
       </div>

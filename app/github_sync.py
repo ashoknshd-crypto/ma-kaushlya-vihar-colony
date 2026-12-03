@@ -237,6 +237,7 @@ def push_backup_now(
 
 
 def _gh_worker_loop(get_settings_fn, master_filename: str) -> None:
+    global _GH_PENDING
     while True:
         with _GH_LOCK:
             while _GH_PENDING is None:
