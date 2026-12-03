@@ -10,8 +10,8 @@ Google Sheets jaisa mobile + desktop app aapki colony ke **9 Blocks (`A, B, C, D
   - Block Tabs (`All`, `A`, `B`, `C`, `D`, `E`, `EWS`, `F`, `G`, `H`)
   - Floor, Occupancy (`Owner`, `Renter Family`, `Bachelor`, `Vacant`), aur Maintenance (`Paid`, `Pending`) filters
   - Phone par **Cards View** aur Desktop/Tablet par **Frozen-Column Sheet View**
-- **Admin PIN & View-Only WhatsApp Link**:
-  - Default Admin PIN: **`1234`** (Settings mein badal sakte hain)
+- **Admin Password & View-Only WhatsApp Link:**
+  - Admin Unlock password protected hai (Settings mein badal sakte hain).
   - Colony WhatsApp group mein `?mode=view` link bhejein — log live status aur apna flat search kar sakte hain, lekin koi edit nahi kar sakta.
 - **1-Click WhatsApp Reminders, Receipts & Excel Share**:
   - Har flat ke saamne **💬 WA** button — Owner ya Renter ke number par direct WhatsApp reminder/receipt (UPI ID aur live sheet link ke saath).

@@ -95,11 +95,22 @@ class ColonySheetTests(unittest.TestCase):
                 urlopen(req_unauth)
             self.assertEqual(ctx.exception.code, 403)
 
+            # Old PIN 1234 rejected with 403
+            req_old = Request(
+                f"{base}/api/flats/{a101['id']}",
+                data=json.dumps({"maintenance_status": "PAID"}).encode("utf-8"),
+                headers={"Content-Type": "application/json", "X-Admin-Pin": "1234"},
+                method="PATCH",
+            )
+            with self.assertRaises(HTTPError) as ctx_old:
+                urlopen(req_old)
+            self.assertEqual(ctx_old.exception.code, 403)
+
             # Authenticated PATCH succeeds and updates audit + summary
             req_auth = Request(
                 f"{base}/api/flats/{a101['id']}",
                 data=json.dumps({"maintenance_status": "PAID", "payment_mode": "UPI"}).encode("utf-8"),
-                headers={"Content-Type": "application/json", "X-Admin-Pin": "1234"},
+                headers={"Content-Type": "application/json", "X-Admin-Pin": "Admin@12345"},
                 method="PATCH",
             )
             with urlopen(req_auth) as resp:
@@ -125,7 +136,7 @@ class ColonySheetTests(unittest.TestCase):
                 data=json.dumps(
                     {"filename": "BLOCK-A.xlsx", "content_base64": b64, "block_hint": "A"}
                 ).encode("utf-8"),
-                headers={"Content-Type": "application/json", "X-Admin-Pin": "1234"},
+                headers={"Content-Type": "application/json", "X-Admin-Pin": "Admin@12345"},
                 method="POST",
             )
             with urlopen(req_imp) as resp:

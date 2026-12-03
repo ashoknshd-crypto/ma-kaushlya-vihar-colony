@@ -54,7 +54,7 @@ EDITABLE_FIELDS = {
 DEFAULT_SETTINGS = {
     "society_name": "Ma Kaushlya Vihar Kamal Vihar Sec-1 Raipur",
     "colony_name": "Colony Flat & Maintenance Sheet",
-    "admin_pin": "1234",
+    "admin_pin": "Admin@12345",
     "default_maintenance": "500",
     "current_month": datetime.date.today().strftime("%Y-%m"),
     "upi_id": "",
@@ -149,6 +149,16 @@ def init_db(
                 conn.execute(
                     "UPDATE settings SET value = ? WHERE key='whatsapp_template'",
                     (DEFAULT_SETTINGS["whatsapp_template"],),
+                )
+
+            # Migrate old default numeric PIN (1234) to new default admin password
+            old_pin_row = conn.execute(
+                "SELECT value FROM settings WHERE key='admin_pin'"
+            ).fetchone()
+            if old_pin_row and old_pin_row["value"] == "1234":
+                conn.execute(
+                    "UPDATE settings SET value = ? WHERE key='admin_pin'",
+                    (DEFAULT_SETTINGS["admin_pin"],),
                 )
 
             # Restore synced cloud settings snapshot if present (e.g. Render restart)
@@ -327,7 +337,7 @@ def verify_pin(db_path: str, pin: str) -> bool:
     conn = get_conn(db_path)
     try:
         row = conn.execute("SELECT value FROM settings WHERE key='admin_pin'").fetchone()
-        expected = row["value"] if row else "1234"
+        expected = row["value"] if row else DEFAULT_SETTINGS["admin_pin"]
         return str(pin).strip() == str(expected).strip()
     finally:
         conn.close()
@@ -342,7 +352,7 @@ def update_settings(db_path: str, updates: Dict[str, Any]) -> Dict[str, str]:
                 if k in allowed and v is not None:
                     val = str(v).strip()
                     if k == "admin_pin" and len(val) < 4:
-                        raise ValueError("Admin PIN must be at least 4 characters.")
+                        raise ValueError("Admin password must be at least 4 characters.")
                     conn.execute(
                         "INSERT INTO settings (key, value) VALUES (?, ?) "
                         "ON CONFLICT(key) DO UPDATE SET value=excluded.value",

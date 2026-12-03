@@ -375,7 +375,7 @@ def run_server(host: Optional[str] = None, port: Optional[int] = None) -> None:
     print(f" Local PC URL  : http://localhost:{bind_port}")
     for ip in lan_ips:
         print(f" Mobile Wi-Fi  : http://{ip}:{bind_port}")
-    print(" Default PIN   : 1234 (change in Settings)")
+    print(" Admin Auth    : Password protected (changeable in Settings)")
     print(" Press Ctrl+C to stop.")
     print("============================================================")
     try:

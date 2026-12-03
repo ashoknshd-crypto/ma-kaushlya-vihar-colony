@@ -601,8 +601,8 @@
       "Unlock Admin Edit Mode",
       `<form id="pinForm">
         <div class="form-field">
-          <label>Enter Admin PIN (default: 1234)</label>
-          <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN" required autofocus />
+          <label>Enter Admin Password</label>
+          <input id="pinInput" type="password" placeholder="Enter Admin Password" required autofocus />
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline" id="cancelModalBtn">Cancel</button>
@@ -624,7 +624,7 @@
         showToast("Admin mode unlocked!");
         if (typeof onSuccess === "function") onSuccess();
       } catch {
-        showToast("Invalid Admin PIN", true);
+        showToast("Invalid Admin Password", true);
       }
     };
   }
@@ -1083,7 +1083,7 @@
         if (!state.isAdmin) {
           const pin = ($("formPinInput")?.value || "").trim();
           if (!pin) {
-            showToast("Please enter Admin PIN (default: 1234)", true);
+            showToast("Please enter Admin Password", true);
             return;
           }
           await api("/api/auth/verify", {
@@ -1156,8 +1156,8 @@
             <input type="number" id="rateAmountInput" name="default_maintenance" value="${esc(state.settings.default_maintenance || 500)}" />
           </div>
           <div class="form-field">
-            <label>New Admin PIN (leave blank to keep)</label>
-            <input type="password" name="admin_pin" placeholder="Min 4 digits" />
+            <label>New Admin Password (leave blank to keep)</label>
+            <input type="password" name="admin_pin" placeholder="Min 4 characters" />
           </div>
           <div class="form-field full">
             <label>WhatsApp Reminder Template</label>
