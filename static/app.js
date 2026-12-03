@@ -257,6 +257,7 @@
     $("kpiOwner").textContent = s.owner || 0;
     $("kpiRenter").textContent = s.renter_family || 0;
     $("kpiBachelor").textContent = s.bachelor || 0;
+    $("kpiVacant").textContent = s.vacant || 0;
     $("kpiPaid").textContent = `₹${(s.collected_amount || 0).toLocaleString("en-IN")}`;
     $("kpiPaidCnt").textContent = `${s.maint_paid_count || 0} flats`;
     $("kpiPending").textContent = `₹${(s.pending_amount || 0).toLocaleString("en-IN")}`;

@@ -201,8 +201,8 @@ body.readonly-mode .admin-only { display: none !important; }
 /* KPI Strip */
 .kpi-strip {
   display: grid;
-  grid-template-columns: repeat(6, minmax(125px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(7, minmax(120px, 1fr));
+  gap: 10px;
   padding: 14px 18px;
 }
 
@@ -277,6 +277,13 @@ body.readonly-mode .admin-only { display: none !important; }
   background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%);
 }
 .kpi-bachelor .kpi-label, .kpi-bachelor .kpi-val { color: #7f1d1d; }
+
+.kpi-vacant {
+  border: 1.5px solid #facc15;
+  border-left: 6px solid #ca8a04;
+  background: linear-gradient(135deg, #fefce8 0%, #fef08a 100%);
+}
+.kpi-vacant .kpi-label, .kpi-vacant .kpi-val { color: #854d0e; }
 
 .kpi-paid {
   border: 1.5px solid #34d399;
@@ -803,6 +810,10 @@ body.readonly-mode .editable-cell:hover { outline: none; }
   font-weight: 600;
   z-index: 200;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+
+@media (max-width: 1080px) {
+  .kpi-strip { grid-template-columns: repeat(4, 1fr); }
 }
 
 @media (max-width: 900px) {
