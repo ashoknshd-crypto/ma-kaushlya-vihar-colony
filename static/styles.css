@@ -763,6 +763,13 @@ body.readonly-mode .editable-cell:hover { outline: none; }
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
 }
+.form-field input:disabled, .form-field select:disabled {
+  background: #f1f5f9;
+  color: #64748b;
+  border-color: #cbd5e1;
+  cursor: not-allowed;
+  opacity: 0.9;
+}
 
 .modal-footer {
   display: flex;

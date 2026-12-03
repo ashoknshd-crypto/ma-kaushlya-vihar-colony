@@ -878,17 +878,17 @@
         <div class="form-grid">
           <div class="form-field">
             <label>Flat No.*</label>
-            <input name="flat_no" value="${esc(f.flat_no)}" ${isNew ? "required" : "readonly"} placeholder="e.g. A-101" />
+            <input name="flat_no" value="${esc(f.flat_no)}" ${isNew ? "required" : "disabled"} placeholder="e.g. A-101" />
           </div>
           <div class="form-field">
             <label>Block / Floor</label>
             <div style="display:flex;gap:6px;">
-              <select name="block" style="flex:1;">
+              <select name="block" style="flex:1;" ${isNew ? "" : "disabled"}>
                 ${["A", "B", "C", "D", "E", "EWS", "F", "G", "H"]
                   .map((b) => `<option value="${b}" ${f.block === b ? "selected" : ""}>${b}</option>`)
                   .join("")}
               </select>
-              <input type="number" name="floor" value="${esc(f.floor || 1)}" min="1" max="20" style="width:74px;" title="Floor" />
+              <input type="number" name="floor" value="${esc(f.floor || 1)}" min="1" max="20" style="width:74px;" title="Floor" ${isNew ? "" : "disabled"} />
             </div>
           </div>
           <div class="form-field">
