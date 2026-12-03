@@ -374,16 +374,20 @@
           f.maintenance_status
         )}" data-action="toggle-status" data-id="${f.id}">${esc(f.maintenance_status)}</button>`;
 
+        const editOrViewBtn = state.isAdmin
+          ? `<button type="button" class="mini-btn mini-btn-edit" data-action="edit" data-id="${f.id}" title="Edit / Update Flat">✏ Edit</button>`
+          : `<button type="button" class="mini-btn mini-btn-view" data-action="edit" data-id="${f.id}" title="View Flat Details (Read-Only)">👁 View</button>`;
+
         return `<tr class="occ-${esc(f.occupancy_type)}" data-row-id="${f.id}">
           <td class="sticky-col">${esc(f.sl)}</td>
-          <td class="sticky-col-2 flat-link" data-action="edit" data-id="${f.id}" title="Click to Edit / Update ${esc(f.flat_no)}">${esc(f.flat_no)}</td>
+          <td class="sticky-col-2 flat-link" data-action="edit" data-id="${f.id}" title="${state.isAdmin ? "Click to Edit / Update" : "Click to View"} ${esc(f.flat_no)}">${esc(f.flat_no)}</td>
           <td class="editable-cell" data-id="${f.id}" data-field="occupancy_type">${occBadge}</td>
           <td>${statusBtn}</td>
           ${editableCell(f, "maintenance_amount", f.maintenance_amount)}
           ${editableCell(f, "pending_months", f.pending_months)}
           <td>
             <div class="row-actions">
-              <button type="button" class="mini-btn mini-btn-edit" data-action="edit" data-id="${f.id}" title="Edit / Update Flat">✏ Edit</button>
+              ${editOrViewBtn}
               <button type="button" class="mini-btn mini-btn-wa" data-action="wa" data-id="${f.id}" title="Send WhatsApp Reminder / Receipt">💬 WA</button>
             </div>
           </td>
@@ -445,7 +449,11 @@
           </div>
           ${f.remarks ? `<div class="card-rem">${esc(f.remarks)}</div>` : ""}
           <div class="card-actions">
-            <button type="button" class="btn btn-sm btn-primary" data-action="edit" data-id="${f.id}">✏ Edit / Update</button>
+            ${
+              state.isAdmin
+                ? `<button type="button" class="btn btn-sm btn-primary" data-action="edit" data-id="${f.id}">✏ Edit / Update</button>`
+                : `<button type="button" class="btn btn-sm btn-outline" data-action="edit" data-id="${f.id}">👁 View Details</button>`
+            }
             <button type="button" class="btn btn-sm btn-whatsapp" data-action="wa" data-id="${f.id}">💬 WhatsApp</button>
           </div>
         </article>`;
@@ -479,7 +487,7 @@
 
   async function toggleStatusQuick(flatId) {
     if (!state.isAdmin) {
-      openPinModal();
+      showToast("View-Only mode: status change karne ke liye 🔒 Admin Unlock karein.");
       return;
     }
     const f = getFlatById(flatId);
@@ -588,7 +596,7 @@
     $("modalBackdrop").classList.add("hidden");
   }
 
-  function openPinModal() {
+  function openPinModal(onSuccess = null) {
     openModal(
       "Unlock Admin Edit Mode",
       `<form id="pinForm">
@@ -614,6 +622,7 @@
         closeModal();
         setAdminMode(true, pin);
         showToast("Admin mode unlocked!");
+        if (typeof onSuccess === "function") onSuccess();
       } catch {
         showToast("Invalid Admin PIN", true);
       }
@@ -845,6 +854,7 @@
 
   function openFlatFormModal(flat = null) {
     const isNew = !flat;
+    const readOnly = !isNew && !state.isAdmin;
     const f = flat || {
       block: state.activeBlock === "ALL" ? "A" : state.activeBlock,
       floor: 1,
@@ -872,8 +882,14 @@
       remarks: "",
     };
 
+    const modalTitle = isNew
+      ? "Add New Flat"
+      : readOnly
+        ? `Flat Details (View-Only) — ${f.flat_no}`
+        : `Edit Flat — ${f.flat_no}`;
+
     openModal(
-      isNew ? "Add New Flat" : `Edit Flat — ${f.flat_no}`,
+      modalTitle,
       `<form id="flatEditForm">
         <div class="form-grid">
           <div class="form-field">
@@ -982,25 +998,31 @@
             <label>Remarks / Notes</label>
             <textarea name="remarks" rows="2">${esc(f.remarks)}</textarea>
           </div>
-          ${
-            !state.isAdmin
-              ? `<div class="form-field full pin-unlock-banner">
-                  <label>Admin PIN to Save / Update (default: 1234)</label>
-                  <input type="password" id="formPinInput" inputmode="numeric" placeholder="Enter PIN (1234)" required />
-                </div>`
-              : ""
-          }
         </div>
         <div class="modal-footer">
-          ${!isNew && state.isAdmin ? `<button type="button" class="btn btn-danger" id="deleteFlatBtn" style="margin-right:auto;">Delete</button>` : ""}
-          ${!isNew ? `<button type="button" class="btn btn-vacant" id="clearVacantBtn" title="Saara data blank karke Vacant mark karein">🧹 Clear (Make Vacant)</button>` : ""}
-          <button type="button" class="btn btn-outline" id="cancelFlatBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary">${isNew ? "Add Flat" : "Update Flat"}</button>
+          ${
+            readOnly
+              ? `<button type="button" class="btn btn-outline" id="cancelFlatBtn">Close</button>
+                 <button type="button" class="btn btn-primary" id="unlockToEditBtn">🔒 Unlock Admin to Edit</button>`
+              : `${!isNew ? `<button type="button" class="btn btn-danger" id="deleteFlatBtn" style="margin-right:auto;">Delete</button>` : ""}
+                 ${!isNew ? `<button type="button" class="btn btn-vacant" id="clearVacantBtn" title="Saara data blank karke Vacant mark karein">🧹 Clear (Make Vacant)</button>` : ""}
+                 <button type="button" class="btn btn-outline" id="cancelFlatBtn">Cancel</button>
+                 <button type="submit" class="btn btn-primary">${isNew ? "Add Flat" : "Update Flat"}</button>`
+          }
         </div>
       </form>`
     );
 
     $("cancelFlatBtn").onclick = closeModal;
+    if (readOnly) {
+      document.querySelectorAll("#flatEditForm input, #flatEditForm select, #flatEditForm textarea").forEach((el) => {
+        el.disabled = true;
+      });
+      if ($("unlockToEditBtn")) {
+        $("unlockToEditBtn").onclick = () => openPinModal(() => openFlatFormModal(f));
+      }
+      return;
+    }
     if (!isNew && $("clearVacantBtn")) {
       $("clearVacantBtn").onclick = () => {
         const form = $("flatEditForm");

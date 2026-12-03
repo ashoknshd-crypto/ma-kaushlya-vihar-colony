@@ -556,6 +556,8 @@ tr:hover td { filter: brightness(0.965); }
   transition: transform 0.1s;
 }
 .status-btn:hover { transform: scale(1.03); }
+body.readonly-mode .status-btn { cursor: default; }
+body.readonly-mode .status-btn:hover { transform: none; }
 .status-PAID { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
 .status-PENDING { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
 .status-EXEMPT { background: #e2e8f0; color: #475569; }
@@ -609,6 +611,12 @@ body.readonly-mode .editable-cell:hover { outline: none; }
   border-color: #93c5fd;
   color: #1d4ed8;
   font-weight: 700;
+}
+.mini-btn-view {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #334155;
+  font-weight: 600;
 }
 .flat-link {
   cursor: pointer;
@@ -763,12 +771,12 @@ body.readonly-mode .editable-cell:hover { outline: none; }
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
 }
-.form-field input:disabled, .form-field select:disabled {
+.form-field input:disabled, .form-field select:disabled, .form-field textarea:disabled {
   background: #f1f5f9;
-  color: #64748b;
+  color: #334155;
   border-color: #cbd5e1;
   cursor: not-allowed;
-  opacity: 0.9;
+  opacity: 0.95;
 }
 
 .modal-footer {

@@ -1,4 +1,4 @@
-const CACHE_NAME = "colonysheet-v14";
+const CACHE_NAME = "colonysheet-v15";
 const CORE_ASSETS = ["/", "/index.html", "/styles.css", "/app.js", "/manifest.json", "/logo.png", "/logo-192.png"];
 
 self.addEventListener("install", (event) => {
