@@ -257,11 +257,40 @@ body.readonly-mode .admin-only { display: none !important; }
   font-variant-numeric: tabular-nums;
 }
 .kpi-sub { font-size: 11px; color: var(--muted); }
-.kpi-owner { border-left: 5px solid #10b981; background: linear-gradient(135deg, #ffffff 65%, #ecfdf5 100%); }
-.kpi-renter { border-left: 5px solid #3b82f6; background: linear-gradient(135deg, #ffffff 65%, #eff6ff 100%); }
-.kpi-bachelor { border-left: 5px solid #ef4444; background: linear-gradient(135deg, #ffffff 65%, #fef2f2 100%); }
-.kpi-paid { border-left: 5px solid #16a34a; background: linear-gradient(135deg, #f0fdf4 55%, #dcfce7 100%); }
-.kpi-pending { border-left: 5px solid #dc2626; background: linear-gradient(135deg, #fef2f2 55%, #fee2e2 100%); }
+.kpi-owner {
+  border: 1.5px solid #4ade80;
+  border-left: 6px solid #15803d;
+  background: linear-gradient(135deg, #f0fdf4 0%, #bbf7d0 100%);
+}
+.kpi-owner .kpi-label, .kpi-owner .kpi-val { color: #14532d; }
+
+.kpi-renter {
+  border: 1.5px solid #60a5fa;
+  border-left: 6px solid #1d4ed8;
+  background: linear-gradient(135deg, #eff6ff 0%, #bfdbfe 100%);
+}
+.kpi-renter .kpi-label, .kpi-renter .kpi-val { color: #1e3a8a; }
+
+.kpi-bachelor {
+  border: 1.5px solid #f87171;
+  border-left: 6px solid #b91c1c;
+  background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%);
+}
+.kpi-bachelor .kpi-label, .kpi-bachelor .kpi-val { color: #7f1d1d; }
+
+.kpi-paid {
+  border: 1.5px solid #34d399;
+  border-left: 6px solid #047857;
+  background: linear-gradient(135deg, #ecfdf5 0%, #a7f3d0 100%);
+}
+.kpi-paid .kpi-label, .kpi-paid .kpi-val { color: #064e3b; }
+
+.kpi-pending {
+  border: 1.5px solid #fb7185;
+  border-left: 6px solid #be123c;
+  background: linear-gradient(135deg, #fff1f2 0%, #fecdd3 100%);
+}
+.kpi-pending .kpi-label, .kpi-pending .kpi-val { color: #881337; }
 
 /* Block Tabs (Google Sheets style) */
 .block-tabs {
@@ -477,16 +506,16 @@ body.readonly-mode .admin-only { display: none !important; }
 .sheet-table th.sticky-col-2 { z-index: 30; }
 
 /* Row occupancy tints */
-tr.occ-OWNER td { background: #ffffff; }
-tr.occ-OWNER td.sticky-col, tr.occ-OWNER td.sticky-col-2 { background: var(--owner-bg); color: var(--owner-fg); }
-tr.occ-RENTER_FAMILY td { background: #f8fbff; }
-tr.occ-RENTER_FAMILY td.sticky-col, tr.occ-RENTER_FAMILY td.sticky-col-2 { background: var(--renter-bg); color: var(--renter-fg); }
-tr.occ-BACHELOR td { background: #fffafa; }
-tr.occ-BACHELOR td.sticky-col, tr.occ-BACHELOR td.sticky-col-2 { background: var(--bach-bg); color: var(--bach-fg); }
-tr.occ-VACANT td { background: #fefce8; }
-tr.occ-VACANT td.sticky-col, tr.occ-VACANT td.sticky-col-2 { background: #fef08a; color: var(--vacant-fg); }
-tr.occ-PENDING td { background: var(--pend-bg); }
-tr.occ-PENDING td.sticky-col, tr.occ-PENDING td.sticky-col-2 { background: #fed7aa; color: var(--pend-fg); }
+tr.occ-OWNER td { background: #ecfdf5; }
+tr.occ-OWNER td.sticky-col, tr.occ-OWNER td.sticky-col-2 { background: #bbf7d0; color: #14532d; }
+tr.occ-RENTER_FAMILY td { background: #eff6ff; }
+tr.occ-RENTER_FAMILY td.sticky-col, tr.occ-RENTER_FAMILY td.sticky-col-2 { background: #bfdbfe; color: #1e3a8a; }
+tr.occ-BACHELOR td { background: #fef2f2; }
+tr.occ-BACHELOR td.sticky-col, tr.occ-BACHELOR td.sticky-col-2 { background: #fecaca; color: #7f1d1d; }
+tr.occ-VACANT td { background: #fef9c3; }
+tr.occ-VACANT td.sticky-col, tr.occ-VACANT td.sticky-col-2 { background: #fde047; color: #854d0e; }
+tr.occ-PENDING td { background: #ffedd5; }
+tr.occ-PENDING td.sticky-col, tr.occ-PENDING td.sticky-col-2 { background: #fdba74; color: #7c2d12; }
 
 tr:hover td { filter: brightness(0.965); }
 
@@ -601,11 +630,31 @@ body.readonly-mode .editable-cell:hover { outline: none; }
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 .flat-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
-.flat-card.occ-OWNER { border-top: 4px solid #10b981; }
-.flat-card.occ-RENTER_FAMILY { border-top: 4px solid #3b82f6; }
-.flat-card.occ-BACHELOR { border-top: 4px solid #ef4444; }
-.flat-card.occ-VACANT { border-top: 4px solid #eab308; background: #fefce8; }
-.flat-card.occ-PENDING { border-top: 4px solid #f97316; }
+.flat-card.occ-OWNER {
+  border: 1.5px solid #4ade80;
+  border-top: 5px solid #16a34a;
+  background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+}
+.flat-card.occ-RENTER_FAMILY {
+  border: 1.5px solid #60a5fa;
+  border-top: 5px solid #2563eb;
+  background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+}
+.flat-card.occ-BACHELOR {
+  border: 1.5px solid #f87171;
+  border-top: 5px solid #dc2626;
+  background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%);
+}
+.flat-card.occ-VACANT {
+  border: 1.5px solid #facc15;
+  border-top: 5px solid #ca8a04;
+  background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%);
+}
+.flat-card.occ-PENDING {
+  border: 1.5px solid #fb923c;
+  border-top: 5px solid #ea580c;
+  background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+}
 
 .card-top {
   display: flex;
