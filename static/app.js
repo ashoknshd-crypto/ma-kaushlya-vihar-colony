@@ -993,6 +993,7 @@
         </div>
         <div class="modal-footer">
           ${!isNew && state.isAdmin ? `<button type="button" class="btn btn-danger" id="deleteFlatBtn" style="margin-right:auto;">Delete</button>` : ""}
+          ${!isNew ? `<button type="button" class="btn btn-vacant" id="clearVacantBtn" title="Saara data blank karke Vacant mark karein">🧹 Clear (Make Vacant)</button>` : ""}
           <button type="button" class="btn btn-outline" id="cancelFlatBtn">Cancel</button>
           <button type="submit" class="btn btn-primary">${isNew ? "Add Flat" : "Update Flat"}</button>
         </div>
@@ -1000,6 +1001,44 @@
     );
 
     $("cancelFlatBtn").onclick = closeModal;
+    if (!isNew && $("clearVacantBtn")) {
+      $("clearVacantBtn").onclick = () => {
+        const form = $("flatEditForm");
+        if (!form) return;
+        const blankFields = [
+          "flat_owner",
+          "owner_mobile",
+          "renter_family",
+          "family_mobile",
+          "renter_bachelor",
+          "bachelor_mobile",
+          "main_by_owner",
+          "main_by_renter",
+          "car",
+          "bike",
+          "pets",
+          "paid_date",
+          "payment_mode",
+          "remarks",
+        ];
+        blankFields.forEach((name) => {
+          if (form.elements[name]) form.elements[name].value = "";
+        });
+        ["no_of_family", "no_of_bachelor", "maintenance_amount", "pending_months"].forEach((name) => {
+          if (form.elements[name]) form.elements[name].value = "0";
+        });
+        if (form.elements.occupancy_type) form.elements.occupancy_type.value = "VACANT";
+        if (form.elements.maintenance_status) form.elements.maintenance_status.value = "EXEMPT";
+
+        const pinEl = $("formPinInput");
+        if (state.isAdmin || (pinEl && pinEl.value.trim())) {
+          form.requestSubmit();
+        } else {
+          showToast("Data cleared & set to Vacant! PIN daalkar Update Flat dabayein.");
+          if (pinEl) pinEl.focus();
+        }
+      };
+    }
     if (!isNew && state.isAdmin && $("deleteFlatBtn")) {
       $("deleteFlatBtn").onclick = async () => {
         if (!confirm(`Delete flat ${f.flat_no}?`)) return;

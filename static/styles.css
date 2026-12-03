@@ -173,6 +173,12 @@ body.readonly-mode .admin-only { display: none !important; }
 }
 .btn-outline { border-color: var(--border); background: #fff; color: var(--text); }
 .btn-danger { background: #dc2626; color: #fff; }
+.btn-vacant {
+  background: #fef08a;
+  border-color: #eab308;
+  color: #854d0e;
+  font-weight: 700;
+}
 
 .topbar .btn-outline {
   background: rgba(255, 255, 255, 0.13);
@@ -760,6 +766,7 @@ body.readonly-mode .editable-cell:hover { outline: none; }
 
 .modal-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 14px;
